@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu học tập: Điều kiện tự nhiên Trung Quốc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fef08a; /* Vàng nhạt */
+            color: #1e3a8a; /* Xanh đậm */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container tỷ lệ 16:9 cho desktop */
+        .app-container {
+            width: 100%;
+            max-width: 1280px;
+            min-height: calc(100vh - 2rem); /* Thêm chiều cao tối thiểu cho mobile */
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            border-radius: 1rem;
+        }
+
+        @media (min-width: 1024px) {
+            .app-container {
+                aspect-ratio: 16 / 9;
+                height: 90vh;
+                min-height: unset; /* Xóa min-height trên desktop để giữ tỷ lệ 16:9 */
+                width: auto;
+            }
+        }
+
+        /* Custom Scrollbar */
+        .app-container::-webkit-scrollbar { width: 8px; }
+        .app-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px; }
+        .app-container::-webkit-scrollbar-thumb { background: #db2777; border-radius: 8px; } /* Hồng đậm */
+
+        .theme-pink { color: #db2777; }
+        .bg-theme-pink { background-color: #db2777; }
+        .border-theme-pink { border-color: #db2777; }
+
+        .theme-blue { color: #1e3a8a; }
+        .bg-theme-blue { background-color: #1e3a8a; }
+
+        /* Question Container Styles */
+        .question-card {
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .question-card.correct { border-color: #22c55e; background-color: #f0fdf4; } /* Viền XANH */
+        .question-card.incorrect { border-color: #ef4444; background-color: #fef2f2; } /* Viền ĐỎ */
+
+        /* Drag and Drop Styles */
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        .draggable:active { cursor: grabbing; transform: scale(0.98); }
+        .dropzone {
+            min-height: 100px;
+            transition: background-color 0.2s;
+        }
+        .dropzone.dragover { background-color: #e0e7ff; border-color: #4f46e5; }
+
+        /* Matching Styles */
+        .match-item {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .match-item.selected {
+            border-color: #db2777;
+            background-color: #fce7f3;
+            box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.2);
+        }
+        .match-item.matched-left { background-color: #dbeafe; border-color: #3b82f6; }
+        .match-item.matched-right { background-color: #dbeafe; border-color: #3b82f6; }
+        svg#match-lines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Custom Radio/Checkbox */
+        .custom-radio { accent-color: #db2777; width: 1.25rem; height: 1.25rem; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="app-container flex flex-col relative" id="app">
+        
+        <!-- ==================== MÀN HÌNH BẮT ĐẦU ==================== -->
+        <div id="start-screen" class="bg-white z-50 flex flex-col justify-center items-center p-8 text-center fade-in flex-grow w-full">
+            <div class="max-w-2xl w-full bg-yellow-50 rounded-3xl p-8 border-4 border-yellow-200 shadow-xl">
+                <i data-lucide="map" class="w-16 h-16 mx-auto mb-4 theme-pink"></i>
+                <h1 class="text-3xl md:text-4xl font-bold theme-blue mb-2 uppercase tracking-wide">Phiếu Học Tập Tương Tác</h1>
+                <h2 class="text-xl md:text-2xl font-semibold text-gray-700 mb-6">Tìm hiểu điều kiện tự nhiên Trung Quốc</h2>
+                
+                <div class="grid grid-cols-2 gap-4 text-left mb-8 bg-white p-4 rounded-xl shadow-sm text-sm sm:text-base border border-gray-100">
+                    <div><span class="font-bold text-gray-600">Môn:</span> Địa lí</div>
+                    <div><span class="font-bold text-gray-600">Lớp:</span> 11</div>
+                    <div><span class="font-bold text-gray-600">Chủ đề:</span> ĐKTN Trung Quốc</div>
+                    <div><span class="font-bold text-gray-600">Thời gian:</span> 5 phút</div>
+                    <div class="col-span-2"><span class="font-bold text-gray-600">Thang điểm:</span> 10 điểm</div>
+                </div>
+
+                <div class="text-left bg-blue-50 p-4 rounded-xl mb-8 border border-blue-100">
+                    <p class="font-bold flex items-center gap-2 theme-blue"><i data-lucide="info" class="w-5 h-5"></i> Hướng dẫn:</p>
+                    <p class="text-gray-700 mt-1">Đọc kĩ nội dung bài học về sông, hồ, sinh vật, khoáng sản và biển của Trung Quốc, sau đó hoàn thành các câu hỏi.</p>
+                </div>
+
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <input type="text" id="student-name" placeholder="HỌ VÀ TÊN (Bắt buộc)" class="w-full text-center p-3 rounded-full border-2 border-gray-300 focus:border-theme-pink focus:outline-none text-lg font-semibold uppercase placeholder:normal-case placeholder:font-normal" required>
+                    </div>
+                    <div>
+                        <input type="text" id="student-class" placeholder="LỚP (Bắt buộc)" class="w-full text-center p-3 rounded-full border-2 border-gray-300 focus:border-theme-pink focus:outline-none text-lg font-semibold uppercase placeholder:normal-case placeholder:font-normal" required>
+                    </div>
+                    <p id="error-msg" class="text-red-500 font-semibold hidden">Vui lòng nhập đầy đủ Họ Tên và Lớp!</p>
+                </div>
+
+                <button onclick="startQuiz()" class="bg-theme-pink hover:bg-pink-700 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg transform transition hover:scale-105 flex items-center justify-center gap-2 mx-auto w-full sm:w-auto">
+                    BẮT ĐẦU LÀM BÀI <i data-lucide="play-circle"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== MÀN HÌNH LÀM BÀI ==================== -->
+        <div id="quiz-screen" class="hidden flex-col flex-grow w-full bg-gray-50">
+            <!-- Header -->
+            <header class="bg-theme-blue text-white p-4 shadow-md sticky top-0 z-40 flex justify-between items-center flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-yellow-300"></i>
+                    <span id="display-info" class="font-bold text-lg"></span>
+                </div>
+                <div class="bg-blue-800 px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4"></i> Phiếu học tập Địa lí 11
+                </div>
+            </header>
+
+            <!-- Nội dung bài làm -->
+            <main class="flex-grow p-4 sm:p-8 space-y-8 overflow-y-auto">
+                
+                <!-- CÂU 1: KÉO THẢ -->
+                <div id="q1" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-start gap-3 mb-4 border-b pb-3">
+                        <span class="bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-lg">Câu 1 (2 điểm)</span>
+                        <h3 class="font-bold text-lg theme-blue">Ghép các đặc điểm với khu vực tự nhiên tương ứng của Trung Quốc (Kéo thả)</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Khu vực Thẻ kéo -->
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200" id="draggables-container">
+                            <h4 class="font-semibold text-gray-600 mb-3 text-center">Đặc điểm (Kéo từ đây)</h4>
+                            <div class="space-y-2" id="source-draggables">
+                                <div class="draggable bg-white p-3 rounded-lg border-2 border-gray-300 shadow-sm flex items-center gap-2 hover:border-blue-400" draggable="true" id="drag-1" data-id="1">
+                                    <span class="bg-gray-200 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">1</span>
+                                    Dòng chảy mạnh, giàu tiềm năng thủy điện
+                                </div>
+                                <div class="draggable bg-white p-3 rounded-lg border-2 border-gray-300 shadow-sm flex items-center gap-2 hover:border-blue-400" draggable="true" id="drag-2" data-id="2">
+                                    <span class="bg-gray-200 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</span>
+                                    Cung cấp nước cho nông nghiệp và nuôi trồng thủy sản
+                                </div>
+                                <div class="draggable bg-white p-3 rounded-lg border-2 border-gray-300 shadow-sm flex items-center gap-2 hover:border-blue-400" draggable="true" id="drag-3" data-id="3">
+                                    <span class="bg-gray-200 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">3</span>
+                                    Thường gây lũ vào mùa hạ
+                                </div>
+                                <div class="draggable bg-white p-3 rounded-lg border-2 border-gray-300 shadow-sm flex items-center gap-2 hover:border-blue-400" draggable="true" id="drag-4" data-id="4">
+                                    <span class="bg-gray-200 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">4</span>
+                                    Thuận lợi phát triển giao thông đường thủy
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực Thả -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="flex flex-col">
+                                <h4 class="font-bold text-center mb-2 bg-orange-100 text-orange-800 py-2 rounded-t-xl border-b-2 border-orange-200">A. Miền Tây</h4>
+                                <div class="dropzone flex-grow bg-orange-50 border-2 border-dashed border-orange-300 rounded-b-xl p-3 flex flex-col gap-2" data-target="A" id="drop-A"></div>
+                            </div>
+                            <div class="flex flex-col">
+                                <h4 class="font-bold text-center mb-2 bg-teal-100 text-teal-800 py-2 rounded-t-xl border-b-2 border-teal-200">B. Miền Đông</h4>
+                                <div class="dropzone flex-grow bg-teal-50 border-2 border-dashed border-teal-300 rounded-b-xl p-3 flex flex-col gap-2" data-target="B" id="drop-B"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Khu vực trả về thẻ nếu kéo nhầm (ẩn, dùng cho code) -->
+                    <div id="q1-result" class="mt-2 text-sm font-semibold hidden"></div>
+                </div>
+
+                <!-- CÂU 2: NỐI -->
+                <div id="q2" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200 relative">
+                    <div class="flex items-start gap-3 mb-4 border-b pb-3">
+                        <span class="bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-lg">Câu 2 (2 điểm)</span>
+                        <h3 class="font-bold text-lg theme-blue">Nối tài nguyên với đặc điểm phù hợp (Nhấp chọn cột trái, sau đó chọn cột phải)</h3>
+                    </div>
+                    
+                    <div class="relative w-full overflow-hidden" id="match-container">
+                        <svg id="match-lines"></svg>
+                        <div class="flex justify-between items-stretch gap-4 relative z-20">
+                            <!-- Cột Trái -->
+                            <div class="w-5/12 space-y-3" id="match-left">
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="left" data-id="1" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
+                                    <span class="font-semibold">Sông</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="left" data-id="2" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold">2</span>
+                                    <span class="font-semibold">Hồ nước ngọt</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="left" data-id="3" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold">3</span>
+                                    <span class="font-semibold">Rừng</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="left" data-id="4" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold">4</span>
+                                    <span class="font-semibold">Biển</span>
+                                </div>
+                            </div>
+
+                            <div class="w-2/12 flex items-center justify-center text-gray-300">
+                                <i data-lucide="arrow-left-right" class="w-8 h-8"></i>
+                            </div>
+
+                            <!-- Cột Phải -->
+                            <div class="w-5/12 space-y-3" id="match-right">
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="right" data-id="A" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">A</span>
+                                    <span class="text-sm">Cung cấp nguyên liệu cho công nghiệp chế biến gỗ</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="right" data-id="B" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">B</span>
+                                    <span class="text-sm">Có giá trị về thủy lợi và du lịch</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="right" data-id="C" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">C</span>
+                                    <span class="text-sm">Cung cấp nước và phát triển thủy điện</span>
+                                </div>
+                                <div class="match-item bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-3 shadow-sm" data-side="right" data-id="D" onclick="handleMatchClick(this)">
+                                    <span class="bg-gray-100 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">D</span>
+                                    <span class="text-sm">Giàu hải sản, thuận lợi nuôi trồng và khai thác</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center text-sm text-gray-500 italic">Mẹo: Click vào mục cột trái, sau đó click vào mục cột phải để nối. Click lại vào đường nối để xóa.</div>
+                </div>
+
+                <!-- CÂU 3: TRẮC NGHIỆM -->
+                <div id="q3" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-start gap-3 mb-4 border-b pb-3">
+                        <span class="bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-lg">Câu 3 (2 điểm)</span>
+                        <h3 class="font-bold text-lg theme-blue">Phát biểu nào sau đây không đúng về sự tương phản của thiên nhiên giữa miền Đông và miền Tây Trung Quốc?</h3>
+                    </div>
+                    
+                    <div class="space-y-3 pl-2">
+                        <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition">
+                            <input type="radio" name="q3" value="A" class="custom-radio mt-1">
+                            <span class="text-gray-800"><b>A.</b> Đồng bằng châu thổ rộng lớn ở phía đông; núi cao, cao nguyên đồ sộ ở phía tây.</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition">
+                            <input type="radio" name="q3" value="B" class="custom-radio mt-1">
+                            <span class="text-gray-800"><b>B.</b> Thượng nguồn sông ở phía đông dốc, hẹp; hạ lưu ở phía đông thoải, lòng rộng.</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition">
+                            <input type="radio" name="q3" value="C" class="custom-radio mt-1">
+                            <span class="text-gray-800"><b>C.</b> Miền Tây nhiều rừng, đầm lầy; miền Đông có đất đai phù sa màu mỡ, nhiều lụt.</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition">
+                            <input type="radio" name="q3" value="D" class="custom-radio mt-1">
+                            <span class="text-gray-800"><b>D.</b> Miền Tây có khí hậu lục địa khắc nghiệt, miền Đông khí hậu hải dương ôn hòa.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CÂU 4: ĐÚNG / SAI -->
+                <div id="q4" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-start gap-3 mb-4 border-b pb-3">
+                        <span class="bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-lg">Câu 4 (2 điểm)</span>
+                        <h3 class="font-bold text-lg theme-blue">Xác định tính Đúng / Sai của các nhận định sau:</h3>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="p-3 rounded-tl-lg font-semibold text-gray-700">Nhận định</th>
+                                    <th class="p-3 text-center font-semibold text-green-600 w-24">Đúng</th>
+                                    <th class="p-3 rounded-tr-lg text-center font-semibold text-red-600 w-24">Sai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="p-3 text-gray-800">1. Sông ở miền Tây Trung Quốc có dòng chảy yếu.</td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_1" value="Đúng" class="custom-radio"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_1" value="Sai" class="custom-radio"></td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="p-3 text-gray-800">2. Rừng Trung Quốc tập trung chủ yếu ở miền Đông.</td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_2" value="Đúng" class="custom-radio"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_2" value="Sai" class="custom-radio"></td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="p-3 text-gray-800">3. Trung Quốc có nhiều loại hải sản có giá trị kinh tế cao.</td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_3" value="Đúng" class="custom-radio"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_3" value="Sai" class="custom-radio"></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="p-3 text-gray-800">4. Khoáng sản kim loại của Trung Quốc phân bố rất ít.</td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_4" value="Đúng" class="custom-radio"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="q4_4" value="Sai" class="custom-radio"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CÂU 5: TÌNH HUỐNG -->
+                <div id="q5" class="question-card bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-start gap-3 mb-4 border-b pb-3">
+                        <span class="bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-lg">Câu 5 (2 điểm)</span>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg theme-blue">Nếu em phải chọn nơi sinh sống lâu dài ở Trung Quốc, em sẽ chọn miền Đông hay miền Tây?</h3>
+                            <p class="text-sm text-gray-600 mt-1 italic">Yêu cầu: Chọn một khu vực và giải thích lí do (Hệ thống sẽ tự động chấm điểm dựa trên từ khóa).</p>
+                        </div>
+                    </div>
+                    
+                    <textarea id="q5-answer" rows="4" class="w-full p-4 border-2 border-gray-300 rounded-xl focus:border-theme-pink focus:outline-none resize-y text-gray-800" placeholder="Viết câu trả lời của em vào đây (Ví dụ: Em chọn miền Đông vì...)"></textarea>
+                    
+                    <!-- Phần hiển thị đáp án và điểm sau khi chấm -->
+                    <div id="q5-feedback" class="mt-4 hidden p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <p class="font-bold text-gray-700 mb-2">Đáp án mẫu & Tiêu chí chấm (Máy chấm tự động dựa trên từ khóa):</p>
+                        <div class="text-sm text-gray-600 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <span class="font-semibold text-teal-700">Chọn Miền Đông:</span><br>
+                                - Địa hình thấp, đồng bằng<br>
+                                - Khí hậu ẩm, mưa nhiều<br>
+                                - Nguồn nước dồi dào, sông lớn<br>
+                                → KL: Điều kiện thuận lợi, dễ sinh sống.
+                            </div>
+                            <div>
+                                <span class="font-semibold text-orange-700">Chọn Miền Tây:</span><br>
+                                - Địa hình cao, hiểm trở<br>
+                                - Khí hậu khô hạn, khắc nghiệt<br>
+                                → KL: Khó sinh sống hơn.
+                            </div>
+                        </div>
+                        <p id="q5-score-display" class="font-bold theme-pink mt-3 text-lg border-t pt-2"></p>
+                    </div>
+                </div>
+
+                <!-- NÚT NỘP BÀI -->
+                <div class="text-center pt-4 pb-12">
+                    <button id="submit-btn" onclick="submitQuiz()" class="bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-bold py-4 px-12 rounded-full text-xl shadow-xl transform transition hover:scale-105 flex items-center justify-center gap-3 mx-auto disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                        <i data-lucide="check-circle" class="w-6 h-6"></i> CHẤM ĐIỂM
+                    </button>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- ==================== MODAL KẾT QUẢ ==================== -->
+        <div id="result-modal" class="hidden absolute inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-center p-4 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl transform scale-95 transition-transform" id="result-content">
+                <i data-lucide="award" class="w-20 h-20 mx-auto theme-pink mb-4" id="result-icon"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-1" id="res-student"></h2>
+                <h3 class="text-xl font-bold theme-blue mb-6 border-b pb-4" id="res-class"></h3>
+                
+                <div class="bg-yellow-50 rounded-2xl p-6 border-2 border-yellow-200 mb-6 relative overflow-hidden">
+                    <div class="absolute -top-4 -right-4 w-20 h-20 bg-yellow-200 rounded-full opacity-50"></div>
+                    <div class="absolute -bottom-4 -left-4 w-16 h-16 bg-yellow-200 rounded-full opacity-50"></div>
+                    <p class="text-gray-600 font-semibold mb-1 relative z-10">TỔNG ĐIỂM</p>
+                    <p class="text-6xl font-extrabold theme-pink relative z-10" id="res-score">0<span class="text-2xl text-gray-500">/10</span></p>
+                </div>
+
+                <div class="flex justify-between items-center bg-gray-50 p-4 rounded-xl mb-6">
+                    <span class="text-gray-600 font-medium">Số câu đúng hoàn toàn:</span>
+                    <span class="font-bold text-xl text-green-600" id="res-perfect-count">0/5</span>
+                </div>
+
+                <div class="mb-8">
+                    <p class="text-xl font-bold" id="res-feedback-msg"></p>
+                </div>
+
+                <button onclick="closeModalAndReview()" class="bg-theme-blue hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-full w-full transition shadow-md">
+                    Xem Lại Chi Tiết Bài Làm
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- THIẾT LẬP GOOGLE SHEET ---
+        // BẠN HÃY DÁN LINK URL WEB APP CỦA GOOGLE SCRIPT VÀO GIỮA 2 DẤU NGOẶC KÉP BÊN DƯỚI:
+        const GOOGLE_SHEET_URL = '';
+
+        // Khởi tạo icons
+        lucide.createIcons();
+
+        // --- Logic Chuyển Màn Hình ---
+        function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            const className = document.getElementById('student-class').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            if (name === '' || className === '') {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('display-info').innerText = `${name} - Lớp: ${className}`;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('flex');
+            
+            // Re-draw match lines in case layout changed
+            setTimeout(drawMatchLines, 100);
+        }
+
+        // --- CÂU 1: DRAG & DROP LOGIC ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+        const sourceContainer = document.getElementById('source-draggables');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+                draggable.style.opacity = '0.5';
+            });
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+                draggable.style.opacity = '1';
+            });
+        });
+
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const draggable = document.querySelector('.dragging');
+                if (draggable) {
+                    zone.appendChild(draggable);
+                }
+            });
+        });
+        
+        // Vùng nguồn cũng nhận lại thẻ nếu kéo nhầm
+        sourceContainer.addEventListener('dragover', e => {
+            e.preventDefault();
+        });
+        sourceContainer.addEventListener('drop', e => {
+            e.preventDefault();
+            const draggable = document.querySelector('.dragging');
+            if(draggable) {
+                sourceContainer.appendChild(draggable);
+            }
+        });
+
+        // --- CÂU 2: MATCHING LOGIC ---
+        let selectedLeft = null;
+        let connections = {}; // format: { 'leftId': 'rightId' }
+        const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6']; // Đỏ, Cam, Xanh lá, Xanh dương
+
+        function handleMatchClick(element) {
+            const side = element.dataset.side;
+            const id = element.dataset.id;
+
+            if (side === 'left') {
+                // Hủy chọn nếu click lại
+                if (selectedLeft === id) {
+                    element.classList.remove('selected');
+                    selectedLeft = null;
+                    return;
+                }
+                // Xóa chọn left cũ
+                document.querySelectorAll('.match-item[data-side="left"]').forEach(el => el.classList.remove('selected'));
+                element.classList.add('selected');
+                selectedLeft = id;
+            } else if (side === 'right' && selectedLeft) {
+                // Tạo kết nối
+                
+                // Kiểm tra xem right này đã được nối chưa, nếu có thì xóa nối cũ
+                for (let leftId in connections) {
+                    if (connections[leftId] === id) {
+                        delete connections[leftId];
+                    }
+                }
+                
+                connections[selectedLeft] = id;
+                
+                // Reset styling
+                document.querySelectorAll('.match-item[data-side="left"]').forEach(el => el.classList.remove('selected'));
+                selectedLeft = null;
+                
+                updateMatchingUI();
+            }
+        }
+
+        // Logic click vào SVG để xóa đường nối
+        document.getElementById('match-lines').addEventListener('click', function(e) {
+            if (e.target.tagName === 'path') {
+                const leftId = e.target.getAttribute('data-left');
+                delete connections[leftId];
+                updateMatchingUI();
+            }
+        });
+
+        function updateMatchingUI() {
+            // Reset tất cả matched state
+            document.querySelectorAll('.match-item').forEach(el => {
+                el.classList.remove('matched-left', 'matched-right');
+                el.style.borderColor = '';
+                el.style.backgroundColor = '';
+            });
+
+            // Apply lại style và vẽ line
+            let colorIndex = 0;
+            for (let leftId in connections) {
+                const rightId = connections[leftId];
+                const leftEl = document.querySelector(`.match-item[data-side="left"][data-id="${leftId}"]`);
+                const rightEl = document.querySelector(`.match-item[data-side="right"][data-id="${rightId}"]`);
+                
+                if(leftEl && rightEl) {
+                    const c = colors[colorIndex % colors.length];
+                    leftEl.style.borderColor = c;
+                    leftEl.style.backgroundColor = c + '20'; // 20% opacity
+                    rightEl.style.borderColor = c;
+                    rightEl.style.backgroundColor = c + '20';
+                }
+                colorIndex++;
+            }
+            drawMatchLines();
+        }
+
+        function drawMatchLines() {
+            const svg = document.getElementById('match-lines');
+            svg.innerHTML = ''; // Clear old lines
+            const container = document.getElementById('match-container');
+            const containerRect = container.getBoundingClientRect();
+
+            let colorIndex = 0;
+            for (let leftId in connections) {
+                const rightId = connections[leftId];
+                const leftEl = document.querySelector(`.match-item[data-side="left"][data-id="${leftId}"]`);
+                const rightEl = document.querySelector(`.match-item[data-side="right"][data-id="${rightId}"]`);
+                
+                if (leftEl && rightEl) {
+                    const rectL = leftEl.getBoundingClientRect();
+                    const rectR = rightEl.getBoundingClientRect();
+
+                    // Calculate relative positions
+                    const startX = rectL.right - containerRect.left;
+                    const startY = rectL.top + rectL.height / 2 - containerRect.top;
+                    const endX = rectR.left - containerRect.left;
+                    const endY = rectR.top + rectR.height / 2 - containerRect.top;
+
+                    // Create curved path
+                    const curve = Math.abs(endX - startX) * 0.5;
+                    const d = `M ${startX} ${startY} C ${startX + curve} ${startY}, ${endX - curve} ${endY}, ${endX} ${endY}`;
+
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', d);
+                    path.setAttribute('stroke', colors[colorIndex % colors.length]);
+                    path.setAttribute('stroke-width', '4');
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('class', 'pointer-events-auto cursor-pointer hover:stroke-red-500 transition');
+                    path.setAttribute('data-left', leftId);
+                    // Add title for tooltip to delete
+                    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                    title.textContent = "Nhấp để xóa đường nối";
+                    path.appendChild(title);
+
+                    svg.appendChild(path);
+                    colorIndex++;
+                }
+            }
+        }
+
+        window.addEventListener('resize', drawMatchLines);
+
+        // --- CÂU 5: HEURISTIC GRADER LOGIC ---
+        function gradeQ5(text) {
+            let score = 0;
+            let feedback = [];
+            const str = text.toLowerCase();
+
+            // 1. Chọn khu vực (0.5đ)
+            const hasEast = str.includes('đông');
+            const hasWest = str.includes('tây');
+            
+            if (hasEast || hasWest) {
+                score += 0.5;
+            }
+
+            // 2. Lý do (1.0đ - 2 ý = 1đ, 1 ý = 0.5đ)
+            let reasonCount = 0;
+            if (hasEast) {
+                const eastKeywords = ['thấp', 'đồng bằng', 'ẩm', 'mưa', 'nước', 'sông'];
+                let matches = eastKeywords.filter(kw => str.includes(kw)).length;
+                if (matches >= 2) reasonCount = 2;
+                else if (matches === 1) reasonCount = 1;
+            } else if (hasWest) {
+                const westKeywords = ['cao', 'hiểm trở', 'khô', 'hạn', 'khắc nghiệt'];
+                let matches = westKeywords.filter(kw => str.includes(kw)).length;
+                if (matches >= 2) reasonCount = 2;
+                else if (matches === 1) reasonCount = 1;
+            }
+            score += reasonCount * 0.5;
+
+            // 3. Kết luận (0.5đ)
+            const conclusionKeywords = ['thuận lợi', 'dễ', 'khó', 'sống'];
+            if (conclusionKeywords.some(kw => str.includes(kw))) {
+                score += 0.5;
+            }
+
+            return Math.min(score, 2.0); // Tối đa 2đ
+        }
+
+        // --- HÀM HIỂN THỊ KẾT QUẢ ---
+        function showResultModal(name, className, totalScore, perfectQuestions) {
+            const percent = (totalScore / 10) * 100;
+            
+            document.getElementById('res-student').innerText = name.toUpperCase();
+            document.getElementById('res-class').innerText = `Lớp: ${className}`;
+            document.getElementById('res-score').innerHTML = `${totalScore}<span class="text-2xl text-gray-500">/10</span>`;
+            document.getElementById('res-perfect-count').innerText = `${perfectQuestions}/5`;
+
+            let msg = "", msgColor = "", icon = "award";
+            if (percent >= 90) { msg = "Xuất sắc!"; msgColor = "text-green-600"; icon="trophy"; }
+            else if (percent >= 70) { msg = "Tốt!"; msgColor = "text-blue-600"; icon="thumbs-up"; }
+            else if (percent >= 50) { msg = "Cần luyện thêm!"; msgColor = "text-orange-500"; icon="book-open"; }
+            else { msg = "Xem lại bài nhé!"; msgColor = "text-red-600"; icon="alert-circle"; }
+
+            const msgEl = document.getElementById('res-feedback-msg');
+            msgEl.innerText = msg;
+            msgEl.className = `text-2xl font-bold uppercase ${msgColor}`;
+            
+            // Update icon in modal
+            const iconEl = document.getElementById('result-icon');
+            iconEl.setAttribute('data-lucide', icon);
+            lucide.createIcons();
+
+            // Hiển thị modal
+            const modal = document.getElementById('result-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('result-content').classList.add('scale-100');
+        }
+
+        // --- LOGIC CHẤM ĐIỂM CHUNG ---
+        function submitQuiz() {
+            let totalScore = 0;
+            let perfectQuestions = 0;
+
+            // Hàm helper để set trạng thái câu hỏi
+            const setQuestionStatus = (qId, isPerfect) => {
+                const card = document.getElementById(qId);
+                card.classList.remove('correct', 'incorrect');
+                if (isPerfect) {
+                    card.classList.add('correct');
+                    perfectQuestions++;
+                } else {
+                    card.classList.add('incorrect');
+                }
+            };
+
+            // Câu 1: Drag & Drop (Đáp án: 1-A, 2-B, 3-B, 4-B)
+            let q1Score = 0;
+            const dropA = document.getElementById('drop-A');
+            const dropB = document.getElementById('drop-B');
+            
+            const checkDrop = (zone, expectedIds) => {
+                let correctCount = 0;
+                const children = zone.children;
+                for(let i=0; i<children.length; i++) {
+                    if(expectedIds.includes(children[i].dataset.id)) correctCount++;
+                }
+                return correctCount;
+            };
+            q1Score += checkDrop(dropA, ['1']) * 0.5;
+            q1Score += checkDrop(dropB, ['2', '3', '4']) * 0.5;
+            totalScore += q1Score;
+            setQuestionStatus('q1', q1Score === 2.0);
+
+            // Câu 2: Nối (Đáp án: 1-C, 2-B, 3-A, 4-D)
+            let q2Score = 0;
+            const ansQ2 = { '1': 'C', '2': 'B', '3': 'A', '4': 'D' };
+            for (let left in ansQ2) {
+                if (connections[left] === ansQ2[left]) q2Score += 0.5;
+            }
+            totalScore += q2Score;
+            setQuestionStatus('q2', q2Score === 2.0);
+
+            // Câu 3: Trắc nghiệm (Đáp án: C)
+            let q3Score = 0;
+            const q3Selected = document.querySelector('input[name="q3"]:checked');
+            if (q3Selected && q3Selected.value === 'C') {
+                q3Score = 2.0;
+            }
+            totalScore += q3Score;
+            setQuestionStatus('q3', q3Score === 2.0);
+
+            // Câu 4: Đúng/Sai (Đáp án: 1-Sai, 2-Đúng, 3-Đúng, 4-Sai)
+            let q4Score = 0;
+            const ansQ4 = { 'q4_1': 'Sai', 'q4_2': 'Đúng', 'q4_3': 'Đúng', 'q4_4': 'Sai' };
+            for (let key in ansQ4) {
+                const selected = document.querySelector(`input[name="${key}"]:checked`);
+                if (selected && selected.value === ansQ4[key]) q4Score += 0.5;
+            }
+            totalScore += q4Score;
+            setQuestionStatus('q4', q4Score === 2.0);
+
+            // Câu 5: Tình huống
+            const q5Text = document.getElementById('q5-answer').value;
+            let q5Score = gradeQ5(q5Text);
+            totalScore += q5Score;
+            setQuestionStatus('q5', q5Score === 2.0);
+            
+            // Hiển thị feedback cho Câu 5
+            document.getElementById('q5-feedback').classList.remove('hidden');
+            document.getElementById('q5-score-display').innerText = `Điểm máy chấm tự động: ${q5Score}/2.0 điểm`;
+
+            // Lấy thông tin học sinh
+            const name = document.getElementById('student-name').value;
+            const className = document.getElementById('student-class').value;
+
+            // --- LƯU LÊN GOOGLE SHEETS ---
+            const submitBtn = document.getElementById('submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            
+            // Đổi trạng thái nút thành đang lưu
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i> ĐANG LƯU KẾT QUẢ...';
+            submitBtn.disabled = true;
+            lucide.createIcons();
+
+            if (GOOGLE_SHEET_URL && GOOGLE_SHEET_URL.trim() !== '') {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('className', className);
+                formData.append('totalScore', totalScore);
+                formData.append('q1Score', q1Score);
+                formData.append('q2Score', q2Score);
+                formData.append('q3Score', q3Score);
+                formData.append('q4Score', q4Score);
+                formData.append('q5Score', q5Score);
+
+                fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Cần thiết để không bị lỗi CORS từ trình duyệt
+                    body: formData
+                }).then(() => {
+                    // Thành công
+                    showResultModal(name, className, totalScore, perfectQuestions);
+                }).catch((error) => {
+                    console.error('Lỗi khi lưu lên Google Sheets:', error);
+                    // Dù lỗi vẫn hiện kết quả cho học sinh xem
+                    showResultModal(name, className, totalScore, perfectQuestions);
+                    alert("Có lỗi xảy ra khi lưu kết quả lên hệ thống, nhưng bạn vẫn có thể xem điểm của mình.");
+                }).finally(() => {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                    lucide.createIcons();
+                });
+            } else {
+                // Nếu giáo viên chưa điền URL thì chỉ chấm điểm tại chỗ
+                showResultModal(name, className, totalScore, perfectQuestions);
+                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        function closeModalAndReview() {
+            document.getElementById('result-modal').classList.add('hidden');
+            // Disable inputs to prevent re-doing
+            document.querySelectorAll('input, textarea, .draggable, .match-item').forEach(el => {
+                el.style.pointerEvents = 'none';
+                if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.disabled = true;
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
